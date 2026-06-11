@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolWix — Inteligencia Solar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --navy:    #050C1A;
+  --navy2:   #091528;
+  --navy3:   #0E2040;
+  --navy4:   #162B55;
+  --gold:    #C8922A;
+  --gold2:   #E8B84B;
+  --gold3:   #F5D080;
+  --silver:  #8FA3BF;
+  --silver2: #B8CCDF;
+  --text:    #EDF2F8;
+  --text2:   #8FA3BF;
+  --text3:   #4A6080;
+  --border:  rgba(200,146,42,0.12);
+  --border2: rgba(255,255,255,0.06);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.65;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 300;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 56px; height: 70px;
+  background: rgba(5,12,26,0.82);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.4s;
+}
+nav.scrolled { background: rgba(5,12,26,0.97); }
+.nav-links { display: flex; align-items: center; gap: 36px; }
+.nav-links a { color: var(--text2); text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: 0.5px; transition: color 0.2s; }
+.nav-links a:hover { color: var(--text); }
+.nav-cta { display: flex; align-items: center; gap: 14px; }
+.btn-login { color: var(--text2); font-size: 13px; font-weight: 500; text-decoration: none; transition: color 0.2s; }
+.btn-login:hover { color: var(--text); }
+.btn-cta {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: var(--navy); font-size: 13px; font-weight: 700;
+  padding: 10px 22px; border-radius: 8px; text-decoration: none;
+  transition: all 0.25s; letter-spacing: 0.3px;
+  box-shadow: 0 4px 20px rgba(200,146,42,0.3);
+}
+.btn-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(200,146,42,0.4); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 140px 24px 100px;
+  overflow: hidden;
+}
+
+/* Video background */
+.hero-media {
+  position: absolute; inset: 0; z-index: 0;
+}
+.hero-media iframe {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 177.78vh; min-width: 100%;
+  height: 56.25vw; min-height: 100%;
+  pointer-events: none;
+  opacity: 0.28;
+}
+.hero-img-fallback {
+  position: absolute; inset: 0;
+  background-image: url('https://images.unsplash.com/photo-1509391366360-2e959784a276?w=2000&q=90&fit=crop');
+  background-size: cover; background-position: center 40%;
+  opacity: 0.3;
+}
+.hero-veil {
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(5,12,26,0.55) 0%, rgba(5,12,26,0.1) 35%, rgba(5,12,26,0.1) 60%, rgba(5,12,26,0.85) 100%),
+    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(200,146,42,0.10) 0%, transparent 60%);
+}
+.hero-grain {
+  position: absolute; inset: 0; z-index: 1;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 180px;
+  opacity: 0.4; pointer-events: none;
+}
+
+/* Líneas decorativas */
+.hero-lines {
+  position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none;
+}
+.hero-lines::before {
+  content: '';
+  position: absolute; left: 50%; top: 0; bottom: 0;
+  width: 1px; background: linear-gradient(180deg, transparent, rgba(200,146,42,0.15) 30%, rgba(200,146,42,0.15) 70%, transparent);
+  transform: translateX(-360px);
+}
+.hero-lines::after {
+  content: '';
+  position: absolute; left: 50%; top: 0; bottom: 0;
+  width: 1px; background: linear-gradient(180deg, transparent, rgba(200,146,42,0.15) 30%, rgba(200,146,42,0.15) 70%, transparent);
+  transform: translateX(360px);
+}
+
+.hero-content { position: relative; z-index: 2; max-width: 980px; }
+
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 7px 20px; border-radius: 100px;
+  border: 1px solid rgba(200,146,42,0.3);
+  background: rgba(200,146,42,0.06);
+  font-size: 11px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--gold2); margin-bottom: 36px;
+  animation: fadeUp 0.7s ease both;
+}
+.eyebrow-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold2); animation: pulse 2s infinite; }
+
+.hero-headline {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(46px, 7.5vw, 92px);
+  line-height: 1.0;
+  color: #fff;
+  margin-bottom: 10px;
+  animation: fadeUp 0.7s ease 0.1s both;
+  letter-spacing: -1px;
+}
+.hero-headline em {
+  font-style: italic;
+  background: linear-gradient(120deg, var(--gold), var(--gold2), var(--gold3));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-tagline {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(18px, 2.5vw, 28px);
+  color: var(--silver2); font-weight: 400; font-style: italic;
+  margin-bottom: 32px;
+  animation: fadeUp 0.7s ease 0.18s both;
+  letter-spacing: 0.3px;
+}
+.hero-sub {
+  font-size: clamp(15px, 1.8vw, 18px); font-weight: 300;
+  color: var(--silver); max-width: 580px;
+  margin: 0 auto 48px; line-height: 1.8;
+  animation: fadeUp 0.7s ease 0.26s both;
+}
+.hero-actions {
+  display: flex; align-items: center; gap: 16px; justify-content: center; flex-wrap: wrap;
+  animation: fadeUp 0.7s ease 0.34s both;
+  margin-bottom: 80px;
+}
+.btn-primary-lg {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: var(--navy); font-size: 15px; font-weight: 700;
+  padding: 16px 38px; border-radius: 10px; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px;
+  box-shadow: 0 6px 30px rgba(200,146,42,0.35);
+  transition: all 0.25s; letter-spacing: 0.3px;
+}
+.btn-primary-lg:hover { transform: translateY(-2px); box-shadow: 0 14px 44px rgba(200,146,42,0.45); }
+.btn-ghost {
+  color: var(--silver2); font-size: 15px; font-weight: 400;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid rgba(255,255,255,0.12); padding: 16px 32px; border-radius: 10px;
+  transition: all 0.25s; letter-spacing: 0.2px;
+  backdrop-filter: blur(6px);
+}
+.btn-ghost:hover { border-color: rgba(200,146,42,0.35); color: #fff; }
+
+.hero-stats {
+  display: flex; align-items: center; justify-content: center; gap: 52px; flex-wrap: wrap;
+  animation: fadeUp 0.7s ease 0.42s both;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 28px 0 0;
+}
+.hstat-n { font-size: 30px; font-weight: 800; color: #fff; line-height: 1; letter-spacing: -0.5px; }
+.hstat-n span { color: var(--gold2); font-size: 20px; }
+.hstat-l { font-size: 11px; color: var(--text3); margin-top: 5px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 500; }
+.hstat-div { width: 1px; height: 36px; background: rgba(255,255,255,0.08); }
+
+/* ── SECTION BASE ── */
+.section { padding: 110px 56px; max-width: 1280px; margin: 0 auto; }
+.section-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 18px;
+}
+.section-eyebrow::before { content: ''; width: 24px; height: 1px; background: var(--gold); opacity: 0.6; }
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(34px, 4.5vw, 58px); line-height: 1.06;
+  color: #fff; margin-bottom: 22px; letter-spacing: -0.5px;
+}
+.section-title em { font-style: italic; color: var(--gold2); }
+.section-body { font-size: 17px; color: var(--text2); font-weight: 300; max-width: 560px; line-height: 1.8; }
+
+/* ── FULL BG BANDS ── */
+.band {
+  position: relative; overflow: hidden;
+  padding: 110px 56px;
+}
+.band-bg {
+  position: absolute; inset: 0;
+  background-size: cover; background-position: center;
+  transition: transform 6s ease;
+}
+.band:hover .band-bg { transform: scale(1.04); }
+.band-veil {
+  position: absolute; inset: 0;
+  background: linear-gradient(105deg, rgba(5,12,26,0.92) 0%, rgba(5,12,26,0.75) 50%, rgba(5,12,26,0.88) 100%);
+}
+.band-inner { position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; }
+
+/* ── SERVICIOS ── */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-top: 72px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.service-card {
+  background: rgba(9,21,40,0.8);
+  padding: 40px 34px;
+  border-right: 1px solid var(--border2);
+  border-bottom: 1px solid var(--border2);
+  transition: background 0.35s;
+  position: relative; overflow: hidden;
+}
+.service-card:hover { background: rgba(14,32,64,0.9); }
+.service-card::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0; transition: opacity 0.35s;
+}
+.service-card:hover::after { opacity: 1; }
+.service-num {
+  font-size: 11px; font-weight: 700; letter-spacing: 3px;
+  color: var(--gold); opacity: 0.5; margin-bottom: 20px;
+}
+.service-icon { font-size: 26px; margin-bottom: 16px; }
+.service-title { font-size: 17px; font-weight: 600; color: #fff; margin-bottom: 12px; letter-spacing: -0.2px; }
+.service-desc { font-size: 14px; color: var(--text2); font-weight: 300; line-height: 1.75; }
+.service-tag {
+  display: inline-block; margin-top: 18px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase;
+  color: var(--gold); opacity: 0.55;
+}
+
+/* ── WIX SECTION ── */
+.wix-band-bg {
+  background-image: url('https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=1800&q=85&fit=crop');
+}
+.wix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 96px; align-items: center; }
+.wix-pillars { display: flex; flex-direction: column; gap: 28px; margin-top: 40px; }
+.wix-pillar { display: flex; gap: 20px; align-items: flex-start; }
+.pillar-icon {
+  width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+  background: rgba(200,146,42,0.08); border: 1px solid rgba(200,146,42,0.18);
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.pillar-title { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 5px; }
+.pillar-desc { font-size: 14px; color: var(--text2); font-weight: 300; line-height: 1.7; }
+
+/* Chat de WIX */
+.wix-chat-wrap {
+  background: linear-gradient(150deg, rgba(14,32,64,0.95), rgba(9,21,40,0.98));
+  border: 1px solid rgba(200,146,42,0.22);
+  border-radius: 24px; overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
+}
+.chat-topbar {
+  padding: 18px 24px; border-bottom: 1px solid rgba(255,255,255,0.05);
+  display: flex; align-items: center; gap: 14px;
+  background: rgba(5,12,26,0.5);
+}
+.chat-avatar-lg {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 18px rgba(200,146,42,0.35);
+}
+.chat-wix-name { font-size: 14px; font-weight: 700; color: #fff; }
+.chat-wix-sub { font-size: 11px; color: #4ADE80; display: flex; align-items: center; gap: 5px; }
+.chat-wix-sub::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #4ADE80; display: inline-block; }
+.chat-body { padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.cmsg { display: flex; gap: 10px; align-items: flex-start; }
+.cmsg.user { justify-content: flex-end; }
+.cmsg-avatar {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; margin-top: 2px;
+}
+.cbubble {
+  max-width: 83%; padding: 12px 16px; border-radius: 16px;
+  font-size: 13px; line-height: 1.6;
+}
+.cbubble.bot {
+  background: rgba(255,255,255,0.055); color: var(--text);
+  border-radius: 4px 16px 16px 16px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.cbubble.user {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: var(--navy); font-weight: 500;
+  border-radius: 16px 16px 4px 16px;
+}
+.ctyping { display: flex; gap: 4px; align-items: center; padding: 12px 16px; }
+.ctyping span { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); animation: typing 1.3s infinite; }
+.ctyping span:nth-child(2) { animation-delay: 0.22s; }
+.ctyping span:nth-child(3) { animation-delay: 0.44s; }
+
+/* ── SOLAR IMAGE STRIP ── */
+.img-strip {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  height: 320px;
+  overflow: hidden;
+}
+.strip-photo {
+  background-size: cover; background-position: center;
+  position: relative; overflow: hidden;
+  transition: flex 0.6s ease;
+}
+.strip-photo:hover { flex: 1.6; }
+.strip-photo::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 40%, rgba(5,12,26,0.65));
+}
+.sp1 { background-image: url('https://images.unsplash.com/photo-1509391366360-2e959784a276?w=600&q=85&fit=crop'); }
+.sp2 { background-image: url('https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?w=600&q=85&fit=crop'); }
+.sp3 { background-image: url('https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=600&q=85&fit=crop'); }
+.sp4 { background-image: url('https://images.unsplash.com/photo-1497440001374-f26997328c1b?w=600&q=85&fit=crop'); }
+
+/* ── PLAN ── */
+.plan-band-bg {
+  background-image: url('https://images.unsplash.com/photo-1545209463-e2825498edbf?w=1800&q=80&fit=crop');
+}
+.plan-card {
+  max-width: 560px; margin: 56px auto 0;
+  background: rgba(9,21,40,0.92);
+  border: 1px solid rgba(200,146,42,0.35);
+  border-radius: 26px; padding: 52px 48px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 48px 100px rgba(0,0,0,0.55);
+  position: relative; overflow: hidden;
+}
+.plan-card::before {
+  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 200px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold2), transparent);
+}
+.plan-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 8px;
+}
+.plan-name { font-family: 'DM Serif Display', serif; font-size: 32px; color: #fff; margin-bottom: 24px; }
+.plan-price { display: flex; align-items: baseline; gap: 6px; margin-bottom: 10px; }
+.plan-price-n { font-size: 72px; font-weight: 800; color: #fff; line-height: 1; letter-spacing: -2px; }
+.plan-price-sym { font-size: 28px; font-weight: 300; color: var(--gold2); align-self: flex-start; margin-top: 14px; }
+.plan-price-per { font-size: 15px; color: var(--text2); font-weight: 300; }
+.plan-divider { border: none; border-top: 1px solid rgba(255,255,255,0.06); margin: 28px 0; }
+.plan-features { list-style: none; display: flex; flex-direction: column; gap: 13px; margin-bottom: 38px; }
+.plan-features li {
+  display: flex; align-items: flex-start; gap: 12px;
+  font-size: 15px; color: var(--text2); font-weight: 300;
+}
+.plan-features li::before {
+  content: '✦'; color: var(--gold2); font-size: 10px; flex-shrink: 0; margin-top: 5px;
+}
+.plan-btn {
+  display: block; text-align: center; padding: 17px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: var(--navy); font-size: 15px; font-weight: 700;
+  border-radius: 12px; text-decoration: none; letter-spacing: 0.3px;
+  transition: all 0.25s; box-shadow: 0 6px 28px rgba(200,146,42,0.3);
+}
+.plan-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(200,146,42,0.45); }
+.plan-note { text-align: center; font-size: 12px; color: var(--text3); margin-top: 14px; }
+
+/* ── CTA FINAL ── */
+.cta-band-bg {
+  background-image: url('https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=1800&q=80&fit=crop');
+}
+.cta-veil {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(5,12,26,0.88) 0%, rgba(5,12,26,0.7) 50%, rgba(5,12,26,0.92) 100%);
+}
+.cta-content { position: relative; z-index: 2; text-align: center; max-width: 760px; margin: 0 auto; }
+.cta-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(40px, 5.5vw, 72px); line-height: 1.06;
+  color: #fff; margin-bottom: 22px; letter-spacing: -0.5px;
+}
+.cta-title em { font-style: italic; color: var(--gold2); }
+.cta-sub { font-size: 18px; color: var(--silver); font-weight: 300; max-width: 500px; margin: 0 auto 44px; line-height: 1.8; }
+.cta-actions { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border2);
+  padding: 48px 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 24px;
+}
+.footer-links { display: flex; gap: 32px; }
+.footer-links a { color: var(--text3); font-size: 13px; text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--text2); }
+.footer-copy { font-size: 12px; color: var(--text3); letter-spacing: 0.5px; }
+
+/* ── SCROLL REVEAL ── */
+.sr { opacity: 0; transform: translateY(32px); transition: opacity 0.75s ease, transform 0.75s ease; }
+.sr.visible { opacity: 1; transform: translateY(0); }
+.sr-delay-1 { transition-delay: 0.12s; }
+.sr-delay-2 { transition-delay: 0.24s; }
+.sr-delay-3 { transition-delay: 0.36s; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.35; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 960px) {
+  nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  .section, .band { padding: 72px 20px; }
+  .services-grid { grid-template-columns: 1fr; }
+  .wix-grid { grid-template-columns: 1fr; gap: 48px; }
+  .img-strip { grid-template-columns: 1fr 1fr; height: auto; }
+  .strip-photo { height: 180px; }
+  .plan-card { padding: 36px 28px; }
+  footer { flex-direction: column; align-items: flex-start; padding: 40px 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav id="nav">
+  <a href="#" style="text-decoration:none">
+    <svg viewBox="0 0 160 54" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:44px;width:auto;overflow:visible">
+      <defs>
+        <linearGradient id="aG" x1="0" y1="0" x2="160" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#7A540E"/><stop offset="55%" stop-color="#D4920A"/>
+          <stop offset="85%" stop-color="#F5B820"/><stop offset="100%" stop-color="#FFD060"/>
+        </linearGradient>
+        <linearGradient id="tG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E8EDF5"/><stop offset="40%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#94A3B8"/>
+        </linearGradient>
+        <linearGradient id="sG" x1="0" y1="0" x2="160" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#8B6212"/><stop offset="50%" stop-color="#C9920A"/><stop offset="100%" stop-color="#8B6212"/>
+        </linearGradient>
+        <radialGradient id="bG" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/><stop offset="30%" stop-color="#FFD060" stop-opacity="0.7"/><stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="gw"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path d="M 2 34 Q 70 -4 148 12" stroke="url(#aG)" stroke-width="2" fill="none" stroke-linecap="round" filter="url(#gw)" stroke-dasharray="172" stroke-dashoffset="172">
+        <animate attributeName="stroke-dashoffset" values="172;0;0" keyTimes="0;0.45;1" dur="2s" repeatCount="1" fill="freeze"/>
+      </path>
+      <circle cx="148" cy="12" r="11" fill="url(#bG)" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.9;0.7;0.55" keyTimes="0;0.44;0.52;0.7;1" dur="2s" repeatCount="1" fill="freeze"/>
+        <animate attributeName="opacity" values="0.55;0.8;0.55" dur="3s" begin="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="148" cy="12" r="3.2" fill="#FFF5D0" opacity="0">
+        <animate attributeName="opacity" values="0;0;0.98;0.98" keyTimes="0;0.46;0.54;1" dur="2s" repeatCount="1" fill="freeze"/>
+        <animate attributeName="r" values="3.2;4;3.2" dur="2.5s" begin="2s" repeatCount="indefinite"/>
+      </circle>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.48;0.58;1" dur="2s" repeatCount="1" fill="freeze"/>
+        <line x1="148" y1="7.5" x2="148" y2="4.5" stroke="#FFE080" stroke-width="1" opacity="0.85" stroke-linecap="round"/>
+        <line x1="152.5" y1="8.5" x2="155.5" y2="6" stroke="#FFE080" stroke-width="1" opacity="0.75" stroke-linecap="round"/>
+        <line x1="143.5" y1="8.5" x2="140.5" y2="6" stroke="#FFE080" stroke-width="1" opacity="0.65" stroke-linecap="round"/>
+        <line x1="153.5" y1="12" x2="157" y2="12" stroke="#FFE080" stroke-width="0.9" opacity="0.55" stroke-linecap="round"/>
+        <line x1="142.5" y1="12" x2="139" y2="12" stroke="#FFE080" stroke-width="0.7" opacity="0.4" stroke-linecap="round"/>
+        <animateTransform attributeName="transform" type="rotate" values="0 148 12;15 148 12;0 148 12;-10 148 12;0 148 12" dur="6s" begin="2.5s" repeatCount="indefinite"/>
+      </g>
+      <text x="2" y="38" font-family="'DM Serif Display','Georgia',serif" font-size="24" letter-spacing="3.5" fill="url(#tG)">SOLWIX</text>
+      <text x="3" y="50" font-family="'DM Sans','Arial',sans-serif" font-size="6.5" letter-spacing="4.5" fill="url(#sG)">ASISTENTE SOLAR</text>
+    </svg>
+  </a>
+  <div class="nav-links">
+    <a href="#servicios">Servicios</a>
+    <a href="#wix">WIX IA</a>
+    <a href="#plan">Plan</a>
+  </div>
+  <div class="nav-cta">
+    <a href="https://solwix-assistant.vercel.app/login" class="btn-login">Acceder</a>
+    <a href="https://solwix-assistant.vercel.app/registro" class="btn-cta">Comenzar gratis</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<section class="hero">
+  <div class="hero-media">
+    <!-- Imagen de alta calidad como fondo principal -->
+    <div class="hero-img-fallback"></div>
+  </div>
+  <div class="hero-veil"></div>
+  <div class="hero-grain"></div>
+  <div class="hero-lines"></div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="eyebrow-dot"></div>
+      Plataforma solar con inteligencia artificial
+    </div>
+
+    <h1 class="hero-headline">La energía solar<br>merece <em>tecnología</em><br>del futuro</h1>
+
+    <p class="hero-tagline">Gestiona, calcula y cierra — todo con un copiloto inteligente</p>
+
+    <p class="hero-sub">
+      SolWix combina gestión comercial avanzada, cálculo técnico fotovoltaico y un asistente de inteligencia artificial especializado en el sector solar español.
+    </p>
+
+    <div class="hero-actions">
+      <a href="https://solwix-assistant.vercel.app/registro" class="btn-primary-lg">
+        Comenzar ahora →
+      </a>
+      <a href="#servicios" class="btn-ghost">
+        Descubrir la plataforma
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div style="text-align:center">
+        <div class="hstat-n">2<span>min</span></div>
+        <div class="hstat-l">Propuesta técnica completa</div>
+      </div>
+      <div class="hstat-div"></div>
+      <div style="text-align:center">
+        <div class="hstat-n">PDF</div>
+        <div class="hstat-l">Con tu identidad de marca</div>
+      </div>
+      <div class="hstat-div"></div>
+      <div style="text-align:center">
+        <div class="hstat-n">WIX<span> IA</span></div>
+        <div class="hstat-l">Tu compañero de trabajo</div>
+      </div>
+      <div class="hstat-div"></div>
+      <div style="text-align:center">
+        <div class="hstat-n">0<span>€</span></div>
+        <div class="hstat-l">Para comenzar hoy</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TIRA DE IMÁGENES ══ -->
+<div class="img-strip">
+  <div class="strip-photo sp1"></div>
+  <div class="strip-photo sp2"></div>
+  <div class="strip-photo sp3"></div>
+  <div class="strip-photo sp4"></div>
+</div>
+
+<!-- ══ SERVICIOS ══ -->
+<section class="section" id="servicios">
+  <div class="sr">
+    <div class="section-eyebrow">Lo que ofrecemos</div>
+    <h2 class="section-title">Herramientas diseñadas<br>para el sector <em>fotovoltaico</em></h2>
+    <p class="section-body">Cada función de SolWix está pensada específicamente para el proceso comercial y técnico del sector solar. Sin complejidad innecesaria. Sin funciones que no utilizarás.</p>
+  </div>
+  <div class="services-grid sr sr-delay-1">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <div class="service-icon">⚡</div>
+      <div class="service-title">Pipeline comercial visual</div>
+      <div class="service-desc">Visualiza todo tu proceso de venta en un tablero kanban intuitivo. Cada oportunidad, en su etapa exacta, desde el primer contacto hasta la firma del contrato.</div>
+      <div class="service-tag">Kanban · CRM Solar</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <div class="service-icon">🔬</div>
+      <div class="service-title">Cálculo técnico automático</div>
+      <div class="service-desc">Introduce el consumo anual del cliente y SolWix calcula automáticamente la potencia óptima, número de módulos, ahorro proyectado y período de retorno.</div>
+      <div class="service-tag">Motor FV · HSP España</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <div class="service-icon">📄</div>
+      <div class="service-title">Propuestas con tu identidad</div>
+      <div class="service-desc">Genera documentos técnicos y comerciales visualmente impactantes con tu logo y tu imagen de marca. Cada propuesta proyecta la imagen de excelencia que merece tu empresa.</div>
+      <div class="service-tag">PDF Premium · Marca propia</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">04</div>
+      <div class="service-icon">📧</div>
+      <div class="service-title">Envío y seguimiento automatizado</div>
+      <div class="service-desc">Un clic y la propuesta técnica llega al correo de tu cliente. El estado de la oferta se actualiza automáticamente. Sin cambios de plataforma, sin trabajo manual.</div>
+      <div class="service-tag">Automatización · Email</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">05</div>
+      <div class="service-icon">📅</div>
+      <div class="service-title">Agenda inteligente</div>
+      <div class="service-desc">Visitas técnicas, llamadas de seguimiento y reuniones de cierre, organizadas en un solo lugar. WIX te avisa con antelación para que ninguna oportunidad quede desatendida.</div>
+      <div class="service-tag">Calendario · Alertas</div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">06</div>
+      <div class="service-icon">📊</div>
+      <div class="service-title">Métricas de negocio en tiempo real</div>
+      <div class="service-desc">Facturación mensual, ratio de conversión y propuestas activas. Una visión ejecutiva y actualizada de toda tu actividad comercial, sin necesidad de informes manuales.</div>
+      <div class="service-tag">Analytics · Tiempo real</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WIX IA ══ -->
+<div class="band" id="wix">
+  <div class="band-bg wix-band-bg"></div>
+  <div class="band-veil"></div>
+  <div class="band-inner">
+    <div class="wix-grid">
+      <div class="sr">
+        <div class="section-eyebrow">Inteligencia Artificial</div>
+        <h2 class="section-title">WIX no es un chatbot.<br>Es tu <em>compañero de equipo</em></h2>
+        <p class="section-body" style="margin-bottom:0">
+          WIX es un asistente entrenado específicamente en el sector fotovoltaico español. Conoce tu cartera, tu zona geográfica y tus objetivos. No da respuestas genéricas — trabaja contigo cada día.
+        </p>
+        <div class="wix-pillars">
+          <div class="wix-pillar">
+            <div class="pillar-icon">🧠</div>
+            <div>
+              <div class="pillar-title">Conoce tu negocio en tiempo real</div>
+              <div class="pillar-desc">WIX accede a tu cartera activa y sabe exactamente qué oportunidades necesitan atención, cuáles llevan demasiado tiempo sin respuesta y qué visitas tienes pendientes.</div>
+            </div>
+          </div>
+          <div class="wix-pillar">
+            <div class="pillar-icon">💬</div>
+            <div>
+              <div class="pillar-title">Pregúntale cualquier cosa técnica</div>
+              <div class="pillar-desc">¿Cuántos paneles para 6.000 kWh en Málaga? ¿Qué incentivos aplican en tu comunidad autónoma? WIX responde al instante con datos precisos del sector solar español.</div>
+            </div>
+          </div>
+          <div class="wix-pillar">
+            <div class="pillar-icon">⚡</div>
+            <div>
+              <div class="pillar-title">Tu día, organizado desde el primer minuto</div>
+              <div class="pillar-desc">Al abrir SolWix, WIX ya sabe qué hacer: te indica prioridades del día, genera propuestas, redacta seguimientos y celebra cada contrato cerrado contigo.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wix-chat-wrap sr sr-delay-2">
+        <div class="chat-topbar">
+          <div class="chat-avatar-lg">☀️</div>
+          <div>
+            <div class="chat-wix-name">WIX · Asistente Solar</div>
+            <div class="chat-wix-sub">Activo y listo</div>
+          </div>
+        </div>
+        <div class="chat-body">
+          <div class="cmsg">
+            <div class="cmsg-avatar">☀️</div>
+            <div class="cbubble bot">Buenos días. Tienes <strong>3 clientes sin respuesta</strong> y una visita técnica mañana en Valencia. Te recomiendo empezar con Carlos M. — lleva 5 días esperando. ☀️</div>
+          </div>
+          <div class="cmsg user">
+            <div class="cbubble user">¿Qué instalación le propongo para 6.000 kWh/año en Málaga?</div>
+          </div>
+          <div class="cmsg">
+            <div class="cmsg-avatar">☀️</div>
+            <div class="cbubble bot">Para 6.000 kWh/año en Málaga (HSP 5.3 h/día) te recomiendo <strong>4,2 kWp</strong> — 11 paneles de 400 Wp. Cubre el 88% del consumo con amortización estimada en 4,5 años. ¿Genero la propuesta técnica ahora?</div>
+          </div>
+          <div class="cmsg user">
+            <div class="cbubble user">Sí, genérala y envíala al cliente</div>
+          </div>
+          <div class="cmsg">
+            <div class="cmsg-avatar">☀️</div>
+            <div class="cbubble bot" style="display:flex;align-items:center;gap:10px">
+              <div class="ctyping"><span></span><span></span><span></span></div>
+              <span style="color:var(--text3);font-size:12px">WIX preparando propuesta...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PLAN ══ -->
+<div class="band" id="plan">
+  <div class="band-bg plan-band-bg"></div>
+  <div class="band-veil"></div>
+  <div class="band-inner">
+    <div class="sr" style="text-align:center">
+      <div class="section-eyebrow" style="justify-content:center">Plan</div>
+      <h2 class="section-title" style="text-align:center">Acceso completo.<br><em>Sin complicaciones.</em></h2>
+      <p class="section-body" style="margin:0 auto;text-align:center">Un único plan que incluye todo lo que necesitas para gestionar y hacer crecer tu negocio solar.</p>
+    </div>
+    <div class="plan-card sr sr-delay-1">
+      <div class="plan-label">Plan Estándar</div>
+      <div class="plan-name">Acceso completo a SolWix</div>
+      <div class="plan-price">
+        <div class="plan-price-sym">€</div>
+        <div class="plan-price-n">89</div>
+        <div class="plan-price-per">/mes · sin permanencia</div>
+      </div>
+      <hr class="plan-divider">
+      <ul class="plan-features">
+        <li>Clientes y oportunidades ilimitadas</li>
+        <li>Propuestas técnicas ilimitadas con tu marca</li>
+        <li>Motor de cálculo fotovoltaico automatizado</li>
+        <li>Envío automatizado de propuestas por email</li>
+        <li>Agenda inteligente con alertas de seguimiento</li>
+        <li>WIX IA completo — tu asistente solar personal</li>
+        <li>Métricas e inteligencia de negocio en tiempo real</li>
+        <li>Soporte prioritario en español</li>
+      </ul>
+      <a href="https://solwix-assistant.vercel.app/registro" class="plan-btn">Comenzar prueba gratuita →</a>
+      <p class="plan-note">14 días de prueba sin coste · Sin tarjeta de crédito</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CTA FINAL ══ -->
+<div class="band">
+  <div class="band-bg cta-band-bg"></div>
+  <div class="cta-veil"></div>
+  <div class="cta-content sr">
+    <h2 class="cta-title">El futuro del sector solar<br>empieza <em>hoy</em></h2>
+    <p class="cta-sub">Únete a los profesionales fotovoltaicos que ya gestionan su negocio de forma más inteligente con SolWix y WIX IA.</p>
+    <div class="cta-actions">
+      <a href="https://solwix-assistant.vercel.app/registro" class="btn-primary-lg" style="font-size:16px;padding:18px 44px">
+        Crear cuenta gratuita →
+      </a>
+      <a href="https://solwix-assistant.vercel.app/login" class="btn-ghost" style="font-size:15px">
+        Ya tengo cuenta →
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <a href="#" style="text-decoration:none">
+    <svg viewBox="0 0 160 54" fill="none" xmlns="http://www.w3.org/2000/svg" style="height:40px;width:auto;overflow:visible">
+      <defs>
+        <linearGradient id="aGf" x1="0" y1="0" x2="160" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#7A540E"/><stop offset="55%" stop-color="#D4920A"/>
+          <stop offset="85%" stop-color="#F5B820"/><stop offset="100%" stop-color="#FFD060"/>
+        </linearGradient>
+        <linearGradient id="tGf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E8EDF5"/><stop offset="40%" stop-color="#CBD5E1"/><stop offset="100%" stop-color="#94A3B8"/>
+        </linearGradient>
+        <linearGradient id="sGf" x1="0" y1="0" x2="160" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#8B6212"/><stop offset="50%" stop-color="#C9920A"/><stop offset="100%" stop-color="#8B6212"/>
+        </linearGradient>
+        <filter id="gwf"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <path d="M 2 34 Q 70 -4 148 12" stroke="url(#aGf)" stroke-width="2" fill="none" stroke-linecap="round" filter="url(#gwf)"/>
+      <circle cx="148" cy="12" r="3.2" fill="#FFF5D0"/>
+      <text x="2" y="38" font-family="'DM Serif Display','Georgia',serif" font-size="24" letter-spacing="3.5" fill="url(#tGf)">SOLWIX</text>
+      <text x="3" y="50" font-family="'DM Sans','Arial',sans-serif" font-size="6.5" letter-spacing="4.5" fill="url(#sGf)">ASISTENTE SOLAR</text>
+    </svg>
+  </a>
+  <div class="footer-links">
+    <a href="#servicios">Servicios</a>
+    <a href="#wix">WIX IA</a>
+    <a href="#plan">Plan</a>
+    <a href="#">Privacidad</a>
+    <a href="#">Contacto</a>
+  </div>
+  <div class="footer-copy">© 2026 SolWix · Desarrollado en España ☀️</div>
+</footer>
+
+<script>
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.07 });
+document.querySelectorAll('.sr').forEach(el => obs.observe(el));
+
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+</script>
+</body>
+</html>
